@@ -137,6 +137,18 @@ async def generic_exception_handler(request: Request, exc: Exception):
         },
     )
 
+# Root endpoint
+@app.get("/", tags=["Health"])
+async def root_index():
+    return {
+        "name": "Mandi Arbitrage Advisor API",
+        "status": "online",
+        "version": "1.00.00",
+        "docs_url": "/docs",
+        "health_url": "/health",
+        "frontend_url": "https://mandi-arbitrage.vercel.app",
+    }
+
 # Direct /health endpoint
 @app.get("/health", response_model=HealthResponse, tags=["Health"])
 async def root_health_check() -> HealthResponse:
