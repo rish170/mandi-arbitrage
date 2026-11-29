@@ -221,7 +221,7 @@ export function buildApiUrl(baseUrl: string, endpoint: string): string {
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "http://localhost:8000";
 
-const DEFAULT_TIMEOUT_MS = 8000;
+const DEFAULT_TIMEOUT_MS = 60000;
 
 interface ApiErrorPayload {
   error?: { code?: string; message?: string; details?: unknown };

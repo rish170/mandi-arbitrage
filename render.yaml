@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: mandi-arbitrage-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && python scripts/load_mandis_seed.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: FRONTEND_ORIGIN
+        value: https://mandi-arbitrage.vercel.app,https://mandi-arbitrage-rishab-thuthejas-projects.vercel.app,http://localhost:3000,http://127.0.0.1:3000
+      - key: PRICE_MAX_AGE_DAYS
+        value: "30"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATA_GOV_API_KEY
+        sync: false

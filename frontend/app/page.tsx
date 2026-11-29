@@ -55,6 +55,9 @@ export default function Home() {
   };
 
   useEffect(() => {
+    // Silently ping backend health on initial page load to wake up free-tier cold starts
+    api.getHealth().catch(() => {});
+
     return () => {
       if (wakingUpTimerRef.current) clearTimeout(wakingUpTimerRef.current);
     };
