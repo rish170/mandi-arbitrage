@@ -56,11 +56,11 @@ export function formatNumber(
 /**
  * Formats a distance in kilometers with 1 decimal place.
  */
-export function formatDistance(km: number | string | null | undefined): string {
+export function formatDistance(km: number | string | null | undefined, unit: string = "km"): string {
   if (km === null || km === undefined || km === "") {
     return "—";
   }
   const num = typeof km === "number" ? km : parseFloat(String(km));
   if (isNaN(num)) return "—";
-  return `${num.toFixed(1)} km`;
+  return `${num.toFixed(1)} ${unit}`;
 }

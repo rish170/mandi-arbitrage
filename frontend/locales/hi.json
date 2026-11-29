@@ -52,6 +52,10 @@
     "state": "राज्य",
     "district": "जिला",
     "selectDistrict": "जिला चुनें",
+    "searchDistrictPlaceholder": "जिला खोजें...",
+    "stateMaharashtra": "महाराष्ट्र",
+    "quintalShort": "क्विं",
+    "perKm": "/किमी",
     "customPctLabel": "कस्टम कटौती (%)",
     "advanced": "अग्रिम दरें व शुल्क",
     "marketFee": "मंडी शुल्क (%)",
@@ -82,7 +86,9 @@
     "breakdown": "लागत विवरण",
     "trend": "7-दिनों का भाव रुझान",
     "bestBadge": "सर्वोत्तम विकल्प",
+    "bestBadgeShort": "सर्वोत्तम",
     "nearestBadge": "निकटतम",
+    "distanceUnit": "किमी",
     "fallbackTag": "अनुमानित दूरी",
     "staleTag": "पुराना भाव",
     "rank": "क्रमांक",
@@ -104,6 +110,7 @@
     "noData": "चुनी गई मंडियों के लिए पिछला मूल्य इतिहास उपलब्ध नहीं है।"
   },
   "warnings": {
+    "notice": "सूचना",
     "STALE_PRICE": "मंडी द्वारा देर से जारी करने के कारण कुछ मंडियों के भाव 2-3 दिन पुराने हैं।",
     "DISTANCE_FALLBACK": "सड़क दूरी की गणना अनुमानित सड़क कारक के आधार पर की गई है।",
     "GEOCODE_FALLBACK": "स्थान के निर्देशांक ओपनस्ट्रीटमैप द्वारा प्राप्त किए गए हैं।",

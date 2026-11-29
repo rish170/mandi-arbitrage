@@ -21,8 +21,8 @@ export function WarningsStrip({ warnings }: WarningsStripProps) {
       className="glass p-4 rounded-2xl border-l-4 border-l-clay border-clay/30 bg-clay/5 flex flex-col gap-2 shadow-sm"
     >
       <div className="flex items-center gap-2 text-clay font-bold text-xs uppercase tracking-wider">
-        <AlertTriangle className="w-4 h-4 text-clay" />
-        <span>Notice</span>
+        <AlertTriangle className="w-4 h-4 text-clay shrink-0" />
+        <span>{t("warnings.notice")}</span>
       </div>
 
       <ul className="flex flex-col gap-1 text-xs text-ink list-disc list-inside">

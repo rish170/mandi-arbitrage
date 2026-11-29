@@ -5,6 +5,7 @@ import { ArrowUpDown, Crown, MapPin, AlertCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { CompareResultItem } from "@/lib/api";
 import { formatCurrency, formatDistance } from "@/lib/format";
+import { getLocalizedDistrict, getLocalizedState } from "@/lib/districts";
 
 interface ResultsTableProps {
   results: CompareResultItem[];
@@ -14,7 +15,7 @@ type SortField = "rank" | "net_q" | "road_km" | "price_q";
 type SortDirection = "asc" | "desc";
 
 export function ResultsTable({ results }: ResultsTableProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   const [sortField, setSortField] = useState<SortField>("rank");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
@@ -42,69 +43,90 @@ export function ResultsTable({ results }: ResultsTableProps) {
     return sortDirection === "asc" ? diff : -diff;
   });
 
+  const distUnit = t("results.distanceUnit", "km");
+
   return (
     <div className="w-full flex flex-col gap-3">
       {/* Desktop Table View (>= 768px) */}
       <div className="hidden md:block overflow-x-auto rounded-2xl border border-glass-border/40 shadow-sm">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-glass-border/40 bg-black/5 dark:bg-white/5 text-ink-muted uppercase tracking-wider font-semibold">
+            <tr className="border-b border-glass-border/40 bg-black/5 dark:bg-white/5 text-ink-muted uppercase tracking-wider font-semibold text-[11px]">
+              {/* 1. Rank */}
               <th
                 scope="col"
-                className="py-3 px-3 cursor-pointer select-none hover:text-ink"
+                className="py-3.5 px-3.5 cursor-pointer select-none hover:text-ink whitespace-nowrap min-w-[80px]"
                 onClick={() => handleSort("rank")}
               >
                 <div className="flex items-center gap-1">
                   <span>{t("results.rank")}</span>
-                  <ArrowUpDown className="w-3 h-3" />
+                  <ArrowUpDown className="w-3 h-3 shrink-0" />
                 </div>
               </th>
-              <th scope="col" className="py-3 px-3">
+
+              {/* 2. Mandi */}
+              <th scope="col" className="py-3.5 px-3.5 whitespace-nowrap min-w-[200px]">
                 {t("results.mandi")}
               </th>
+
+              {/* 3. Road Distance */}
               <th
                 scope="col"
-                className="py-3 px-3 cursor-pointer select-none hover:text-ink"
+                className="py-3.5 px-3.5 cursor-pointer select-none hover:text-ink whitespace-nowrap min-w-[130px]"
                 onClick={() => handleSort("road_km")}
               >
                 <div className="flex items-center gap-1">
                   <span>{t("results.distance")}</span>
-                  <ArrowUpDown className="w-3 h-3" />
+                  <ArrowUpDown className="w-3 h-3 shrink-0" />
                 </div>
               </th>
+
+              {/* 4. Mandi Price */}
               <th
                 scope="col"
-                className="py-3 px-3 cursor-pointer select-none hover:text-ink"
+                className="py-3.5 px-3.5 cursor-pointer select-none hover:text-ink whitespace-nowrap min-w-[125px]"
                 onClick={() => handleSort("price_q")}
               >
                 <div className="flex items-center gap-1">
                   <span>{t("results.price")}</span>
-                  <ArrowUpDown className="w-3 h-3" />
+                  <ArrowUpDown className="w-3 h-3 shrink-0" />
                 </div>
               </th>
-              <th scope="col" className="py-3 px-3 text-right">
+
+              {/* 5. APMC Fee & Cess */}
+              <th scope="col" className="py-3.5 px-3.5 text-right whitespace-nowrap min-w-[130px]">
                 {t("results.mandiFee")}
               </th>
-              <th scope="col" className="py-3 px-3 text-right">
+
+              {/* 6. Transport Cost */}
+              <th scope="col" className="py-3.5 px-3.5 text-right whitespace-nowrap min-w-[125px]">
                 {t("results.transportCost")}
               </th>
-              <th scope="col" className="py-3 px-3 text-right">
+
+              {/* 7. Quality Cut */}
+              <th scope="col" className="py-3.5 px-3.5 text-right whitespace-nowrap min-w-[105px]">
                 {t("results.qualityCut")}
               </th>
+
+              {/* 8. Net / Q */}
               <th
                 scope="col"
-                className="py-3 px-3 text-right cursor-pointer select-none hover:text-ink"
+                className="py-3.5 px-3.5 text-right cursor-pointer select-none hover:text-ink whitespace-nowrap min-w-[115px]"
                 onClick={() => handleSort("net_q")}
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>{t("results.netPerQ")}</span>
-                  <ArrowUpDown className="w-3 h-3" />
+                  <ArrowUpDown className="w-3 h-3 shrink-0" />
                 </div>
               </th>
-              <th scope="col" className="py-3 px-3 text-right">
+
+              {/* 9. Total Net */}
+              <th scope="col" className="py-3.5 px-3.5 text-right whitespace-nowrap min-w-[125px]">
                 {t("results.netTotal")}
               </th>
-              <th scope="col" className="py-3 px-3 text-right">
+
+              {/* 10. vs Nearest */}
+              <th scope="col" className="py-3.5 px-3.5 text-right whitespace-nowrap min-w-[115px]">
                 {t("results.deltaVsNearest")}
               </th>
             </tr>
@@ -113,6 +135,8 @@ export function ResultsTable({ results }: ResultsTableProps) {
             {sortedResults.map((item) => {
               const deltaNum = parseFloat(item.vs_nearest.delta_q);
               const isBest = item.rank === 1;
+              const localizedDistrict = getLocalizedDistrict(item.mandi.district, lang);
+              const localizedState = getLocalizedState(item.mandi.state, lang);
 
               return (
                 <tr
@@ -122,55 +146,55 @@ export function ResultsTable({ results }: ResultsTableProps) {
                   }`}
                 >
                   {/* Rank */}
-                  <td className="py-3 px-3 tabular-nums font-semibold text-ink">
+                  <td className="py-3.5 px-3.5 tabular-nums font-semibold text-ink whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       {isBest ? (
-                        <Crown className="w-4 h-4 text-wheat inline-block" />
+                        <Crown className="w-4 h-4 text-wheat inline-block shrink-0" />
                       ) : (
                         <span className="w-4 text-center">{item.rank}</span>
                       )}
                       {isBest && (
-                        <span className="glass glass-pill px-1.5 py-0.2 text-[10px] font-bold text-wheat-ink border-wheat/30">
-                          BEST
+                        <span className="glass glass-pill px-2 py-0.5 text-[10px] font-bold text-wheat-ink border-wheat/30 whitespace-nowrap shrink-0">
+                          {t("results.bestBadgeShort", "BEST")}
                         </span>
                       )}
                     </div>
                   </td>
 
                   {/* Mandi & District */}
-                  <td className="py-3 px-3">
+                  <td className="py-3.5 px-3.5">
                     <div className="flex flex-col">
-                      <span className="font-semibold text-ink flex items-center gap-1">
-                        {item.mandi.name}
+                      <span className="font-semibold text-ink flex items-center gap-1.5 flex-wrap">
+                        <span>{item.mandi.name}</span>
                         {item.is_nearest && (
-                          <span className="glass glass-pill px-1.5 text-[10px] text-forest font-semibold border-forest/30">
+                          <span className="glass glass-pill px-2 py-0.5 text-[10px] text-forest font-semibold border-forest/30 whitespace-nowrap shrink-0">
                             {t("results.nearestBadge")}
                           </span>
                         )}
                       </span>
                       <span className="text-[11px] text-ink-muted">
-                        {item.mandi.district}, {item.mandi.state}
+                        {localizedDistrict}, {localizedState}
                       </span>
                     </div>
                   </td>
 
                   {/* Distance */}
-                  <td className="py-3 px-3 tabular-nums whitespace-nowrap">
+                  <td className="py-3.5 px-3.5 tabular-nums whitespace-nowrap">
                     <div className="flex flex-col">
                       <span className="text-ink font-medium">
-                        {formatDistance(item.distance.road_km)}
+                        {formatDistance(item.distance.road_km, distUnit)}
                       </span>
                       {item.distance.source === "haversine_fallback" && (
-                        <span className="text-[10px] text-clay font-medium inline-flex items-center gap-0.5">
-                          <AlertCircle className="w-2.5 h-2.5" />
-                          {t("results.fallbackTag")}
+                        <span className="text-[10px] text-clay font-medium inline-flex items-center gap-1 mt-0.5">
+                          <AlertCircle className="w-2.5 h-2.5 shrink-0" />
+                          <span>({t("results.fallbackTag")})</span>
                         </span>
                       )}
                     </div>
                   </td>
 
                   {/* Mandi Modal Price */}
-                  <td className="py-3 px-3 tabular-nums whitespace-nowrap">
+                  <td className="py-3.5 px-3.5 tabular-nums whitespace-nowrap">
                     <div className="flex flex-col">
                       <span className="text-ink font-semibold">
                         {formatCurrency(item.price.value)}
@@ -187,34 +211,34 @@ export function ResultsTable({ results }: ResultsTableProps) {
                   </td>
 
                   {/* Mandi Fee */}
-                  <td className="py-3 px-3 text-right tabular-nums text-clay font-medium">
+                  <td className="py-3.5 px-3.5 text-right tabular-nums text-clay font-medium whitespace-nowrap">
                     -{formatCurrency(item.breakdown.mandi_fee_q)}
                   </td>
 
                   {/* Transport Cost */}
-                  <td className="py-3 px-3 text-right tabular-nums text-clay font-medium">
+                  <td className="py-3.5 px-3.5 text-right tabular-nums text-clay font-medium whitespace-nowrap">
                     -{formatCurrency(item.breakdown.transport_q)}
                   </td>
 
                   {/* Quality Cut */}
-                  <td className="py-3 px-3 text-right tabular-nums text-soil font-medium">
+                  <td className="py-3.5 px-3.5 text-right tabular-nums text-soil font-medium whitespace-nowrap">
                     {parseFloat(item.breakdown.quality_cut_q) > 0
                       ? `-${formatCurrency(item.breakdown.quality_cut_q)}`
                       : "₹0.00"}
                   </td>
 
                   {/* NET per quintal */}
-                  <td className="py-3 px-3 text-right tabular-nums font-bold text-forest text-sm">
+                  <td className="py-3.5 px-3.5 text-right tabular-nums font-bold text-forest text-sm whitespace-nowrap">
                     {formatCurrency(item.breakdown.net_q)}
                   </td>
 
                   {/* Net Total */}
-                  <td className="py-3 px-3 text-right tabular-nums font-bold text-ink">
+                  <td className="py-3.5 px-3.5 text-right tabular-nums font-bold text-ink whitespace-nowrap">
                     {formatCurrency(item.breakdown.net_total)}
                   </td>
 
                   {/* Delta vs Nearest */}
-                  <td className="py-3 px-3 text-right tabular-nums font-semibold whitespace-nowrap">
+                  <td className="py-3.5 px-3.5 text-right tabular-nums font-semibold whitespace-nowrap">
                     {item.is_nearest ? (
                       <span className="text-ink-muted font-normal text-[11px]">
                         — ({t("results.nearestBadge")})
@@ -241,6 +265,8 @@ export function ResultsTable({ results }: ResultsTableProps) {
         {sortedResults.map((item) => {
           const deltaNum = parseFloat(item.vs_nearest.delta_q);
           const isBest = item.rank === 1;
+          const localizedDistrict = getLocalizedDistrict(item.mandi.district, lang);
+          const localizedState = getLocalizedState(item.mandi.state, lang);
 
           return (
             <div
@@ -253,28 +279,30 @@ export function ResultsTable({ results }: ResultsTableProps) {
               <div className="flex items-start justify-between gap-2 border-b border-glass-border/30 pb-2.5">
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    {isBest && <Crown className="w-4 h-4 text-wheat inline-block" />}
+                    {isBest && <Crown className="w-4 h-4 text-wheat inline-block shrink-0" />}
                     <span className="font-bold text-base text-ink">{item.mandi.name}</span>
                     {isBest && (
-                      <span className="glass glass-pill px-1.5 text-[10px] font-bold text-wheat-ink border-wheat/30">
+                      <span className="glass glass-pill px-2 py-0.5 text-[10px] font-bold text-wheat-ink border-wheat/30 whitespace-nowrap shrink-0">
                         {t("results.bestBadge")}
                       </span>
                     )}
                     {item.is_nearest && (
-                      <span className="glass glass-pill px-1.5 text-[10px] text-forest font-semibold border-forest/30">
+                      <span className="glass glass-pill px-2 py-0.5 text-[10px] text-forest font-semibold border-forest/30 whitespace-nowrap shrink-0">
                         {t("results.nearestBadge")}
                       </span>
                     )}
                   </div>
                   <span className="text-xs text-ink-muted">
-                    {item.mandi.district}, {item.mandi.state}
+                    {localizedDistrict}, {localizedState}
                   </span>
                 </div>
                 <div className="text-right flex flex-col items-end">
-                  <span className="text-xs font-semibold text-ink-muted">Rank #{item.rank}</span>
-                  <span className="text-xs text-ink-muted flex items-center gap-0.5">
-                    <MapPin className="w-3 h-3" />
-                    {formatDistance(item.distance.road_km)}
+                  <span className="text-xs font-semibold text-ink-muted">
+                    {t("results.rank")} #{item.rank}
+                  </span>
+                  <span className="text-xs text-ink-muted flex items-center gap-0.5 whitespace-nowrap">
+                    <MapPin className="w-3 h-3 shrink-0" />
+                    {formatDistance(item.distance.road_km, distUnit)}
                   </span>
                 </div>
               </div>
@@ -294,7 +322,9 @@ export function ResultsTable({ results }: ResultsTableProps) {
                   </span>
                 </div>
                 <div>
-                  <span className="text-ink-muted block">{t("results.mandiFee")} + Transport</span>
+                  <span className="text-ink-muted block">
+                    {t("results.mandiFee")} + {t("results.transportCost")}
+                  </span>
                   <span className="text-clay tabular-nums font-medium">
                     -{formatCurrency(parseFloat(item.breakdown.mandi_fee_q) + parseFloat(item.breakdown.transport_q))}
                   </span>

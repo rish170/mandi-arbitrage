@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, Loader2, Info } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Info, Search, Check } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { api, CompareRequest, VehicleSpec } from "@/lib/api";
+import { MAHARASHTRA_DISTRICTS, getLocalizedDistrict } from "@/lib/districts";
 
 const MAHARASHTRA_DISTRICTS_FALLBACK = [
   "Ahmednagar",
@@ -23,6 +24,7 @@ const MAHARASHTRA_DISTRICTS_FALLBACK = [
   "Jalna",
   "Kolhapur",
   "Latur",
+  "Mumbai",
   "Nagpur",
   "Nanded",
   "Nandurbar",
@@ -117,6 +119,30 @@ export function SearchPanel({ onSearch, isLoading = false }: SearchPanelProps) {
 
   // Validation Errors
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // District Custom Dropdown State
+  const [isDistrictOpen, setIsDistrictOpen] = useState(false);
+  const [districtSearch, setDistrictSearch] = useState("");
+  const districtRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (districtRef.current && !districtRef.current.contains(event.target as Node)) {
+        setIsDistrictOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsDistrictOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   // Fetch live metadata (districts and vehicles)
   useEffect(() => {
@@ -337,6 +363,7 @@ export function SearchPanel({ onSearch, isLoading = false }: SearchPanelProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* State Select */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="state-select" className="text-xs font-semibold text-ink">
               {t("search.state")}
@@ -347,13 +374,16 @@ export function SearchPanel({ onSearch, isLoading = false }: SearchPanelProps) {
               onChange={(e) => setState(e.target.value)}
               className="glass-strong card-inner-input px-3.5 py-2.5 text-sm text-ink focus-visible:outline-none"
             >
-              <option value="Maharashtra">Maharashtra</option>
+              <option value="Maharashtra">{t("search.stateMaharashtra", "Maharashtra")}</option>
             </select>
           </div>
-          <div className="flex flex-col gap-1.5">
+
+          {/* District Custom Select - Always opens DOWNWARD */}
+          <div className="flex flex-col gap-1.5 relative" ref={districtRef}>
             <label htmlFor="district-select" className="text-xs font-semibold text-ink">
               {t("search.district")}
             </label>
+            {/* Screen-reader and form-accessible underlying select */}
             <select
               id="district-select"
               value={district}
@@ -361,9 +391,8 @@ export function SearchPanel({ onSearch, isLoading = false }: SearchPanelProps) {
                 setDistrict(e.target.value);
                 if (errors.district) setErrors((prev) => ({ ...prev, district: "" }));
               }}
-              className="glass-strong card-inner-input px-3.5 py-2.5 text-sm text-ink focus-visible:outline-none"
-              aria-invalid={!!errors.district}
-              aria-describedby={errors.district ? "district-error" : undefined}
+              className="sr-only"
+              tabIndex={-1}
             >
               <option value="">{t("search.selectDistrict")}</option>
               {districts.map((d) => (
@@ -372,6 +401,93 @@ export function SearchPanel({ onSearch, isLoading = false }: SearchPanelProps) {
                 </option>
               ))}
             </select>
+
+            <button
+              id="district-trigger-btn"
+              type="button"
+              onClick={() => {
+                setIsDistrictOpen(!isDistrictOpen);
+                setDistrictSearch("");
+              }}
+              className="glass-strong card-inner-input px-3.5 py-2.5 text-sm text-ink flex items-center justify-between cursor-pointer focus-visible:outline-none w-full text-left"
+              aria-haspopup="listbox"
+              aria-expanded={isDistrictOpen}
+            >
+              <span className={district ? "text-ink font-medium" : "text-ink-muted"}>
+                {district
+                  ? lang === "hi"
+                    ? `${getLocalizedDistrict(district, "hi")} (${district})`
+                    : district
+                  : t("search.selectDistrict")}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-ink-muted transition-transform duration-200 shrink-0 ${
+                  isDistrictOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {/* Dropdown Menu - Explicitly positioned below the box (top-full mt-1.5) */}
+            {isDistrictOpen && (
+              <div className="absolute left-0 top-full mt-1.5 w-full max-h-64 z-50 bg-[#F4F1EA]/95 dark:bg-[#121614]/95 backdrop-blur-xl border border-glass-border/70 rounded-xl shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
+                {/* Search Filter Input */}
+                <div className="p-2 border-b border-glass-border/40 flex items-center gap-1.5 bg-black/5 dark:bg-white/5">
+                  <Search className="w-3.5 h-3.5 text-ink-muted shrink-0 ml-1" />
+                  <input
+                    type="text"
+                    value={districtSearch}
+                    onChange={(e) => setDistrictSearch(e.target.value)}
+                    placeholder={t("search.searchDistrictPlaceholder", "Search district...")}
+                    className="w-full px-2 py-1 text-xs bg-transparent text-ink placeholder:text-ink-muted focus:outline-none"
+                    autoFocus
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+
+                {/* District Options List */}
+                <div className="overflow-y-auto max-h-48 p-1 flex flex-col gap-0.5" role="listbox">
+                  {districts
+                    .map((d) => {
+                      const found = MAHARASHTRA_DISTRICTS.find(
+                        (md) => md.en.toLowerCase() === d.toLowerCase()
+                      );
+                      return { en: d, hi: found ? found.hi : d };
+                    })
+                    .filter((d) => {
+                      if (!districtSearch) return true;
+                      const q = districtSearch.toLowerCase().trim();
+                      return d.en.toLowerCase().includes(q) || d.hi.toLowerCase().includes(q);
+                    })
+                    .map((d) => {
+                      const isSelected = district.toLowerCase() === d.en.toLowerCase();
+                      return (
+                        <button
+                          key={d.en}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            setDistrict(d.en);
+                            setIsDistrictOpen(false);
+                            if (errors.district) setErrors((prev) => ({ ...prev, district: "" }));
+                          }}
+                          className={`px-3 py-2 text-xs rounded-lg text-left transition-colors flex items-center justify-between cursor-pointer ${
+                            isSelected
+                              ? "bg-forest text-white font-semibold"
+                              : "text-ink hover:bg-forest/10 hover:text-forest"
+                          }`}
+                        >
+                          <span>
+                            {lang === "hi" ? `${d.hi} (${d.en})` : d.en}
+                          </span>
+                          {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
+
             {errors.district && (
               <p id="district-error" className="text-xs text-clay font-medium mt-0.5">
                 {errors.district}
@@ -426,7 +542,7 @@ export function SearchPanel({ onSearch, isLoading = false }: SearchPanelProps) {
                       : "bg-black/5 dark:bg-white/5 border-glass-border/40 text-ink-muted hover:text-ink"
                   }`}
                 >
-                  {q}q
+                  {q}{t("search.quintalShort", "q")}
                 </button>
               ))}
             </div>
@@ -467,7 +583,7 @@ export function SearchPanel({ onSearch, isLoading = false }: SearchPanelProps) {
         >
           {Object.entries(vehicles).map(([k, v]) => (
             <option key={k} value={k}>
-              {t(`vehicles.${k}`, `${k} (${v.capacity_q} q)`)} - ₹{v.rate_per_km}/km
+              {t(`vehicles.${k}`, `${k} (${v.capacity_q} q)`)} - ₹{v.rate_per_km}{t("search.perKm", "/km")}
             </option>
           ))}
         </select>

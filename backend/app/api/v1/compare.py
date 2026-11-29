@@ -63,7 +63,7 @@ def find_canonical_crop(commodity_query: str) -> Optional[str]:
         429: {"description": "Rate limit exceeded (30 requests per minute per IP address)."},
     },
 )
-@limiter.limit("30/minute")
+@limiter.limit("120/minute")
 async def compare_mandis(
     request: Request,
     body: CompareRequest,

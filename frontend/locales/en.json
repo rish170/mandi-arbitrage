@@ -52,6 +52,10 @@
     "state": "State",
     "district": "District",
     "selectDistrict": "Select District",
+    "searchDistrictPlaceholder": "Search district...",
+    "stateMaharashtra": "Maharashtra",
+    "quintalShort": "q",
+    "perKm": "/km",
     "customPctLabel": "Custom deduction (%)",
     "advanced": "Advanced Rates & Fees",
     "marketFee": "Market Fee (%)",
@@ -82,7 +86,9 @@
     "breakdown": "Cost Breakdown",
     "trend": "7-Day Price Trend",
     "bestBadge": "Best Choice",
+    "bestBadgeShort": "BEST",
     "nearestBadge": "Nearest",
+    "distanceUnit": "km",
     "fallbackTag": "Approx Distance",
     "staleTag": "Old Price",
     "rank": "Rank",
@@ -104,6 +110,7 @@
     "noData": "Historical price trend is not available for the selected mandis."
   },
   "warnings": {
+    "notice": "Notice",
     "STALE_PRICE": "Some mandi rates are 2–3 days old due to delayed APMC publishing.",
     "DISTANCE_FALLBACK": "Road distances were calculated using straight-line road factor approximation.",
     "GEOCODE_FALLBACK": "Origin location coordinates were resolved using OpenStreetMap fallback.",
