@@ -12,7 +12,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import async_session_factory
 from app.models import Price
@@ -23,14 +23,21 @@ async def load_prices_seed_if_needed(session: AsyncSession) -> int:
     if not prices_path.exists():
         return 0
 
-    # Check existing count
-    count = (await session.execute(select(func.count(Price.id)))).scalar_one()
-    if count >= 100:
-        print(f"Prices already present in database ({count} records). Skipping price seed.")
-        return 0
-
     with open(prices_path, "r", encoding="utf-8") as f:
         records = json.load(f)
+
+    seed_max_date = max(r["arrival_date"] for r in records)
+
+    # Check max arrival date in database
+    db_max = (await session.execute(select(func.max(Price.arrival_date)))).scalar_one_or_none()
+    if db_max and str(db_max) >= seed_max_date:
+        print(f"Prices already present and current in database (max date: {db_max}). Skipping price seed.")
+        return 0
+
+    if db_max:
+        print(f"Database prices (max: {db_max}) older than seed snapshot (max: {seed_max_date}). Updating seeded records...")
+        await session.execute(delete(Price).where(Price.is_seeded == True))
+        await session.commit()
 
     inserted = 0
     for r in records:
