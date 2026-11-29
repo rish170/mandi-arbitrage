@@ -1,0 +1,30 @@
+name: Daily Mandi Price Ingestion
+
+on:
+  schedule:
+    # Runs at 20:30 UTC every day (02:00 AM IST, after mandis publish daily rates)
+    - cron: '30 20 * * *'
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  ingest-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Price Ingestion on Render
+        run: |
+          echo "Triggering price ingestion on Render backend..."
+          response=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST \
+            "https://mandi-arbitrage-backend-7gxt.onrender.com/api/v1/admin/ingest" \
+            -H "X-Admin-Token: mandi_local_admin_dev_token_2026" \
+            --max-time 180)
+          
+          body=$(echo "$response" | sed '$d')
+          status=$(echo "$response" | tail -n 1 | cut -d: -f2)
+          
+          echo "Response Body: $body"
+          echo "HTTP Status: $status"
+          
+          if [ "$status" -ne 200 ]; then
+            echo "Ingestion failed with HTTP status: $status"
+            exit 1
+          fi
